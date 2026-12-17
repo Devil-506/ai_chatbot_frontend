@@ -4,11 +4,12 @@ Je m’intéresse au génie biomédical, en particulier aux capteurs portables, 
 
 ## Expériences interactives
 
-Ces trois expériences fonctionnent dans le navigateur, sans compte ni installation.
+Ces quatre expériences fonctionnent dans le navigateur, sans compte ni installation.
 
 | Expérience | Manipulation | Données |
 | --- | --- | --- |
 | [Radiographie thoracique](https://ai-chatbot-frontend-bay.vercel.app/labs/seuil.html) | Changer le seuil et compter les faux positifs et les faux négatifs | 624 radiographies de test, résultats agrégés |
+| [Fenêtrage du scanner](https://ai-chatbot-frontend-bay.vercel.app/labs/scanner.html) | Comparer les niveaux de gris et les unités Hounsfield | Coupe synthétique à six inserts |
 | [SafeWatch](https://ai-chatbot-frontend-bay.vercel.app/labs/mouvement.html) | Simuler une coupure de transmission et mesurer la perte du pic | Accélération synthétique à 50 Hz |
 | [E-Nose](https://ai-chatbot-frontend-bay.vercel.app/labs/capteurs.html) | Examiner les confusions entre six classes | 48 essais simulés |
 

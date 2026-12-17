@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fenêtrage d’une coupe · Laboratoire biomédical</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#102f37;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:0 4% 44px}
+nav,header,.line{display:flex;align-items:center;flex-wrap:wrap;gap:18px;justify-content:space-between}
+nav{padding:18px 0;border-bottom:1px solid #c7d4d2;font-size:14px}nav b,.eyebrow{font:700 12px/1.6 monospace;letter-spacing:1.6px;text-transform:uppercase}nav a{margin-right:16px}a{color:#00685f;text-underline-offset:4px}a[aria-current]{color:#132f36;text-decoration-thickness:3px}
+header{padding:36px 0 20px}h1{font-size:clamp(29px,5vw,48px);line-height:1.12;letter-spacing:-.04em;margin:9px 0 0}p{max-width:76ch;margin:10px 0;color:#435e61}
+.panel{background:white;border:1px solid #d3dfdd;border-radius:14px;padding:clamp(14px,3vw,30px);margin:16px 0}
+h2{font-size:19px;line-height:1.3;margin:0 0 10px}label{font-weight:600}input{accent-color:#08796c;cursor:pointer;width:100%;height:26px;margin:10px 0}output{font-weight:700;font-size:20px;color:#00695d}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#10343b;border-radius:14px;color:white;padding:12px}
+.metrics div{padding:12px 14px}.metrics span{display:block;color:#c8e5e0;font-size:14px}.metrics strong{font-size:clamp(22px,3vw,32px);font-weight:600;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:12px;border-bottom:1px solid #dbe6e4}th:first-child{text-align:left}td{font-variant-numeric:tabular-nums}td.good{background:#dff5ed;color:#07574e}td.bad{background:#fff0db;color:#90390a}
+small,footer{color:#466264;font-size:14px}button,select{font:inherit;color:#095b55;border:1px solid #a2bcb9;background:white;border-radius:7px;padding:7px 13px;cursor:pointer}button:hover{background:#eaf6f4}
+figure{margin:0;background:#f4f8f7;border-radius:10px;padding:10px}svg{width:100%;display:block}figcaption{font-size:14px;color:#395756}.tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 24px}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}th,td{font-size:13px;padding:9px 4px}header{padding:22px 0 12px}nav a{margin-right:9px}nav{gap:8px}.metrics div{padding:6px}.metrics span{font-size:13px}.line{gap:6px}p{font-size:15px}}</style>
+<main><nav><b>Génie biomédical / Travaux pratiques</b><div><a href="seuil.html">Radiographie</a><a href="mouvement.html">SafeWatch</a><a href="capteurs.html">E-Nose</a><a href="scanner.html" aria-current="page">Scanner</a></div></nav>
+<header><div><div class="eyebrow">04 / Scanner · Objet numérique</div><h1>Fenêtrage d’une coupe</h1></div></header><p>Déplacez la fenêtre d’affichage puis sélectionnez un insert sur la coupe. Les pixels changent de gris, mais leur valeur en unités Hounsfield (HU) reste identique.</p>
+<section class="panel"><div class="line"><label for="setting">Centre de la fenêtre</label><output id="value" for="setting"></output></div>
+<input type="range" id="setting" min="-1000" max="1000" step="10" value="40"><div class="line"><label for="width">Largeur</label><output for="width" id="widthValue"></output></div><input id="width" type="range" min="10" max="2500" step="10" value="160"><div class="line"><label for="insert">Insert étudié</label><select id="insert"><option value="0">1 · -750 HU</option><option value="1">2 · -90 HU</option><option value="2">3 · 0 HU</option><option value="3" selected>4 · 25 HU</option><option value="4">5 · 60 HU</option><option value="5">6 · 450 HU</option></select><small>Le cercle vert indique la région mesurée. Un niveau de gris de 0 correspond au noir et 255 au blanc.</small></section>
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<section class="panel"><h2>Coupe synthétique · six inserts</h2><div id="chart"></div><p id="explanation"></p></section>
+<div class="tools"><button id="reset">Réinitialiser</button><button id="export">Exporter en CSV</button></div>
+<footer>Objet numérique inspiré du script demo.py. Fenêtrage linéaire simplifié. Aucune image de patient.<br>Prototype pédagogique. Aucun usage clinique. <a href="https://github.com/Devil-506/DICOM">Code et méthode</a></footer>
+</main><script>
+const $=id=>document.getElementById(id), control=$('setting'), initial=control.value
+const pct=x=>(100*x).toFixed(1).replace('.',',')+' %'
+function metrics(items){$('metrics').innerHTML=items.map(([key,value])=>'<div><span>'+key+'</span><strong>'+value+'</strong></div>').join('')}
+let csv=[]
+function render(){
+const width=$('width'), insert=$('insert'), c=+control.value, w=+width.value, k=+insert.value
+$('value').textContent=c+' HU'
+$('widthValue').textContent=w+' HU'
+width.oninput=insert.oninput=render
+const levels=[-750,-90,0,25,60,450]
+const points=levels.map((v,i)=>[128+67*Math.cos(i*Math.PI/3),128+67*Math.sin(i*Math.PI/3),v])
+const shade=v=>Math.floor(255*Math.max(0,Math.min(1,(v-c+w/2)/w)))
+metrics([['Limite basse',c-w/2],['Limite haute',c+w/2],['Valeur (HU)',levels[k]],['Gris sur 255',shade(levels[k])]])
+$('chart').innerHTML='<canvas width="256" height="256" style="display:block;width:min(100%,410px);margin:auto;cursor:crosshair" aria-label="Coupe de démonstration avec six inserts. Utilisez la liste pour sélectionner un insert."></canvas>'
+const canvas=$('chart').firstChild, ctx=canvas.getContext('2d'), pixels=ctx.createImageData(256,256)
+for(let y=0;y<256;y++) for(let x=0;x<256;x++){
+ const r=Math.hypot(x-128,y-128)
+ let v=(r>104&&r<112)?850:r<115?35:-1000
+ for(const [a,b,value] of points) if((x-a)**2+(y-b)**2<441) v=value
+ const i=4*(y*256+x)
+ pixels.data.fill(shade(v),i,i+3); pixels.data[i+3]=255
+}
+ctx.putImageData(pixels,0,0)
+ctx.strokeStyle='#10c8a3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(points[k][0],points[k][1],23,0,2*Math.PI);ctx.stroke()
+canvas.onclick=event=>{
+ const rect=canvas.getBoundingClientRect()
+ const x=(event.clientX-rect.left)*256/rect.width, y=(event.clientY-rect.top)*256/rect.height
+ const i=points.findIndex(([a,b])=>Math.hypot(a-x,b-y)<=23)
+ if(i>=0){insert.value=i;render()}
+}
+$('explanation').textContent='Insert '+(k+1)+' · Le contraste avec le fond de 35 HU est de '+Math.abs(shade(levels[k])-shade(35))+' niveaux de gris. Essayez une largeur de 2 000 HU pour comparer.'
+csv=[['insert','hu','gray','center','width'],...levels.map((v,i)=>[i+1,v,shade(v),c,w])]
+
+}
+control.oninput=render
+$('reset').onclick=()=>{control.value=initial;$('width').value=160;$('insert').value=3;render()}
+$('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv.map(row=>row.join(',')).join('\n')],{type:'text/csv'}))
+ a.download='scanner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script></html>
