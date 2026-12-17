@@ -1,3 +1,4 @@
+import { apiUrl, demo } from '../config';
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, Plus, Trash2, Download, Menu, ThumbsUp, ThumbsDown, Bot, User, Shield, Mic, MicOff, Video, Image, FileText, Zap, Heart, Star, Crown, Sparkles, MessageCircle } from 'lucide-react';
 import io from 'socket.io-client';
@@ -15,7 +16,7 @@ const FloatingChatBubble = () => {
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [socket, setSocket] = useState(null);
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(demo);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -42,87 +43,29 @@ const FloatingChatBubble = () => {
 
   // Enhanced quick actions
   const quickActions = [
-    { 
-      emoji: '🩺', 
-      text: 'Diagnostic IA', 
-      prompt: 'J\'ai besoin d\'une analyse médicale intelligente de mes symptômes'
-    },
-    { 
-      emoji: '💊', 
-      text: 'Médicaments', 
-      prompt: 'Je veux des informations sur les médicaments et leurs effets'
-    },
-    { 
-      emoji: '📋', 
-      text: 'Analyse Symptômes', 
-      prompt: 'Pouvez-vous analyser ces symptômes et me conseiller ?'
-    },
-    { 
-      emoji: '🛡️', 
-      text: 'Prévention', 
-      prompt: 'Quelles sont les mesures préventives pour maintenir une bonne santé ?'
-    }
+    { emoji: '📅', text: 'Rendez-vous', prompt: 'Comment préparer un rendez-vous ?', reply: 'Exemple fictif · Préparez une liste de questions et vérifiez la date et le lieu du rendez-vous.' },
+    { emoji: '📋', text: 'Vocabulaire', prompt: 'Que signifie ECG ?', reply: 'Exemple fictif · ECG signifie électrocardiogramme. Cet examen enregistre l’activité électrique du cœur.' }
   ];
 
-  // Connect to backend
   useEffect(() => {
-    const newSocket = io('https://ai-chatbot-backend-ouvg.onrender.com');
+    if (demo) return;
+    const newSocket = io(apiUrl);
     setSocket(newSocket);
-
-    newSocket.on('connect', () => {
-      setIsConnected(true);
-      if (messages.length === 0) {
-        setMessages([{
-          id: Date.now(),
-          type: 'ai',
-          text: '**🩺 Bonjour ! Je suis votre assistant médical IA.**\n\nJe suis ici pour vous accompagner dans vos questions de santé. Parlez-moi de vos symptômes, demandez des informations médicales, ou utilisez les actions rapides ci-dessous.',
-          timestamp: new Date()
-        }]);
-      }
-    });
-
+    newSocket.on('connect', () => setIsConnected(true));
     newSocket.on('disconnect', () => {
       setIsConnected(false);
-    });
-
-    newSocket.on('streaming_response', (data) => {
-      setMessages(prev => {
-        const lastMessage = prev[prev.length - 1];
-        
-        if (lastMessage && lastMessage.type === 'ai' && data.partial) {
-          const updated = [...prev];
-          updated[updated.length - 1] = {
-            ...lastMessage,
-            text: data.text,
-            isStreaming: true,
-            timestamp: new Date()
-          };
-          return updated;
-        } else if (!data.partial) {
-          if (lastMessage && lastMessage.type === 'ai') {
-            const updated = [...prev];
-            updated[updated.length - 1] = {
-              ...lastMessage,
-              text: data.text,
-              isStreaming: false,
-              timestamp: new Date()
-            };
-            return updated;
-          } else {
-            return [...prev, {
-              id: Date.now(),
-              type: 'ai',
-              text: data.text,
-              isStreaming: false,
-              timestamp: new Date()
-            }];
-          }
-        }
-        return prev;
-      });
       setIsLoading(false);
     });
-
+    newSocket.on('streaming_response', ({ text, partial }) => {
+      setMessages(previous => {
+        const last = previous.at(-1);
+        if (!last || (last.type !== 'user' && !last.isStreaming)) return previous;
+        const response = { id: last.id + (last.type === 'user' ? 1 : 0), type: 'ai',
+          text, isStreaming: Boolean(partial), timestamp: new Date() };
+        return [...(last.isStreaming ? previous.slice(0, -1) : previous), response];
+      });
+      setIsLoading(Boolean(partial));
+    });
     return () => newSocket.close();
   }, []);
 
@@ -192,27 +135,27 @@ const FloatingChatBubble = () => {
     };
   }, [isDragging]);
 
-  const sendMessage = () => {
-    if (!inputMessage.trim() || isLoading || !isConnected) return;
+  const sendMessage = (text = inputMessage) => {
+    if (!text.trim() || isLoading || !isConnected) return;
 
     const userMessage = {
       id: Date.now(),
       type: 'user',
-      text: inputMessage,
+      text,
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
     setInputMessage('');
-    setIsLoading(true);
-
-    socket.emit('send_message', { message: inputMessage });
-    setTimeout(() => inputRef.current?.focus(), 100);
-  };
-
-  const handleQuickAction = (prompt) => {
-    setInputMessage(prompt);
-    setTimeout(() => sendMessage(), 100);
+    if (demo) {
+      const reply = quickActions.find(item => item.prompt === text)?.reply
+        ?? 'Démo locale · Message reçu. Seules les questions proposées ont une réponse prédéfinie. Ouvrez le menu pour démarrer une nouvelle conversation.';
+      setMessages(previous => [...previous, { id: userMessage.id + 1, type: 'ai', text: reply, timestamp: new Date() }]);
+    } else {
+      setIsLoading(true);
+      socket.emit('send_message', { message: text });
+    }
+    inputRef.current?.focus();
   };
 
   const handleKeyPress = (e) => {
@@ -250,12 +193,9 @@ const FloatingChatBubble = () => {
   };
 
   const startNewChat = () => {
-    setMessages([{
-      id: Date.now(),
-      type: 'ai',
-      text: '**🔄 Nouvelle Conversation**\n\nBonjour ! Je suis votre assistant médical IA. Comment puis-je vous aider aujourd\'hui ?',
-      timestamp: new Date()
-    }]);
+    setMessages([]);
+    setInputMessage('');
+    setIsLoading(false);
     setShowClearConfirm(false);
     setShowMenu(false);
   };
@@ -313,7 +253,7 @@ const FloatingChatBubble = () => {
       ref={widgetRef}
       style={{
         position: 'fixed',
-        left: `${position.x}px`,
+        left: `${Math.max(12, position.x)}px`,
         top: `${position.y}px`,
         zIndex: 10000,
         transition: isDragging ? 'none' : 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -324,8 +264,8 @@ const FloatingChatBubble = () => {
       {isOpen ? (
         /* Enhanced Chat Window */
         <div style={{
-          width: '400px',
-          height: isMinimized ? '80px' : '600px',
+          width: 'min(400px, calc(100vw - 24px))',
+          height: isMinimized ? '80px' : 'min(600px, calc(100dvh - 40px))',
           background: colors.surface,
           borderRadius: '20px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.1)',
@@ -367,7 +307,7 @@ const FloatingChatBubble = () => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '16px', marginBottom: '2px' }}>
-                  Assistant Médical IA
+                  ConnectCare
                 </div>
                 <div style={{ fontSize: '12px', opacity: 0.9, display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <div style={{
@@ -376,7 +316,7 @@ const FloatingChatBubble = () => {
                     borderRadius: '50%',
                     background: isConnected ? colors.success : colors.error
                   }} />
-                  {isConnected ? 'Connecté' : 'Déconnecté'}
+                  {demo ? 'Démo locale' : isConnected ? 'Connecté' : 'Déconnecté'}
                 </div>
               </div>
             </div>
@@ -404,7 +344,7 @@ const FloatingChatBubble = () => {
               </button>
 
               <button
-                onClick={() => setShowMenu(!showMenu)}
+                aria-label="Menu" onClick={() => setShowMenu(!showMenu)}
                 style={{
                   width: '36px',
                   height: '36px',
@@ -424,7 +364,7 @@ const FloatingChatBubble = () => {
               </button>
 
               <button
-                onClick={toggleChat}
+                aria-label="Fermer le chat" onClick={toggleChat}
                 style={{
                   width: '36px',
                   height: '36px',
@@ -605,31 +545,31 @@ const FloatingChatBubble = () => {
                   <div style={{ 
                     textAlign: 'center', 
                     color: colors.textMuted, 
-                    padding: '40px 20px',
+                    padding: '4px',
                     flex: 1,
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center'
                   }}>
                     <div style={{ 
-                      width: '80px', 
-                      height: '80px', 
+                      width: '50px',
+                      height: '50px',
                       borderRadius: '20px',
                       background: `linear-gradient(135deg, ${colors.primary}, ${colors.primaryLight})`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      margin: '0 auto 20px',
+                      margin: '0 auto 8px',
                       fontSize: '32px',
                       color: colors.text
                     }}>
                       <Bot size={32} />
                     </div>
                     <h3 style={{ fontWeight: 700, marginBottom: '8px', color: colors.text, fontSize: '18px' }}>
-                      Assistant Médical IA
+                      ConnectCare
                     </h3>
-                    <p style={{ fontSize: '14px', marginBottom: '30px', lineHeight: 1.5 }}>
-                      Discutez avec votre assistant IA pour des conseils médicaux personnalisés
+                    <p style={{ fontSize: '14px', marginBottom: '14px', lineHeight: 1.5 }}>
+                      Choisissez un exemple ou envoyez un message fictif. N’indiquez aucune donnée personnelle.
                     </p>
                     
                     {/* Emergency Banner */}
@@ -647,7 +587,7 @@ const FloatingChatBubble = () => {
                       gap: '8px'
                     }}>
                       <span>🚨</span>
-                      Urgence : Appelez le 190
+                      Urgence ? Contactez les secours locaux.
                     </div>
 
                     {/* Enhanced Quick Actions */}
@@ -655,7 +595,7 @@ const FloatingChatBubble = () => {
                       {quickActions.map((action, index) => (
                         <button
                           key={index}
-                          onClick={() => handleQuickAction(action.prompt)}
+                          disabled={!isConnected} onClick={() => sendMessage(action.prompt)}
                           style={{
                             background: colors.surfaceLight,
                             border: `1px solid ${colors.border}`,
@@ -743,7 +683,7 @@ const FloatingChatBubble = () => {
                               marginTop: '12px'
                             }}>
                               <button
-                                onClick={() => rateResponse(message.id, 'like')}
+                                aria-label="Utile" onClick={() => rateResponse(message.id, 'like')}
                                 style={{
                                   width: '28px',
                                   height: '28px',
@@ -762,7 +702,7 @@ const FloatingChatBubble = () => {
                               </button>
                               
                               <button
-                                onClick={() => rateResponse(message.id, 'dislike')}
+                                aria-label="Peu utile" onClick={() => rateResponse(message.id, 'dislike')}
                                 style={{
                                   width: '28px',
                                   height: '28px',
@@ -820,11 +760,11 @@ const FloatingChatBubble = () => {
                     type="text"
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Tapez votre question médicale ici..."
+                    onKeyDown={handleKeyPress}
+                    aria-label="Message fictif" placeholder="Votre message fictif…"
                     disabled={isLoading || !isConnected}
                     style={{
-                      flex: 1,
+                      flex: 1, minWidth: 0,
                       padding: '14px 16px',
                       border: `1px solid ${colors.border}`,
                       borderRadius: '12px',
@@ -844,7 +784,7 @@ const FloatingChatBubble = () => {
                     }}
                   />
                   <button
-                    onClick={sendMessage}
+                    aria-label="Envoyer" onClick={() => sendMessage()}
                     disabled={!inputMessage.trim() || isLoading || !isConnected}
                     style={{
                       width: '48px',
@@ -876,7 +816,7 @@ const FloatingChatBubble = () => {
         </div>
       ) : (
         /* Enhanced Floating Button - NOW DRAGGABLE and returns to top right! */
-        <div
+        <button aria-label="Ouvrir le chat"
           onMouseDown={handleMouseDown}
           onClick={toggleChat}
           style={{
@@ -938,7 +878,7 @@ const FloatingChatBubble = () => {
               {messages.filter(m => m.type === 'user').length}
             </div>
           )}
-        </div>
+        </button>
       )}
 
       <style>

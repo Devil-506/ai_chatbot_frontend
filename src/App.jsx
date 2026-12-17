@@ -1,4 +1,4 @@
-// App.jsx - COMPLETELY REFACTORED FOR GREATNESS!
+import { apiUrl, demo } from './config';
 import React, { useEffect, useState } from 'react';
 import FloatingChatBubble from './components/FloatingChatBubble';
 import axios from 'axios';
@@ -11,45 +11,33 @@ const ConnectCareApp = () => {
   });
 
   const services = [
-    { icon: '🩺', title: 'Diagnostic Intelligent', description: 'Analyse avancée de vos symptômes avec IA médicale' },
-    { icon: '💊', title: 'Guide Médicamenteux', description: 'Informations complètes sur les médicaments et interactions' },
-    { icon: '📊', title: 'Suivi Santé', description: 'Surveillance continue de vos indicateurs de santé' },
-    { icon: '👨‍⚕️', title: 'Conseils Experts', description: 'Recommandations personnalisées par domaines médicaux' },
-    { icon: '🔄', title: 'Services 24/7', description: 'Assistance médicale continue à tout moment' },
-    { icon: '🔒', title: 'Confidentialité', description: 'Vos données médicales sécurisées et privées' }
-  ];
-
-  const aiFeatures = [
-    { icon: '⚡', text: 'Réponses instantanées' },
-    { icon: '🎯', text: 'Précision médicale' },
-    { icon: '🛡️', text: 'Données sécurisées' },
-    { icon: '🌐', text: 'Support multilingue' }
+    { icon: '💬', title: 'Conversation', description: 'Ouvrez le robot en haut à droite et choisissez une question ou écrivez la vôtre.' },
+    { icon: '📋', title: 'Scénarios fictifs', description: 'Utilisez uniquement des exemples inventés, sans données personnelles ou médicales.' },
+    { icon: '📥', title: 'Export texte', description: 'Téléchargez la conversation depuis le menu du chat pour relire votre essai.' }
   ];
 
   useEffect(() => {
-    const initializeApp = async () => {
-      try {
-        await axios.get('https://ai-chatbot-backend-ouvg.onrender.com/api/health');
-        setAppState({ backendStatus: 'connected', message: '✅ Serveur connecté et prêt' });
-      } catch (error) {
-        setAppState({ backendStatus: 'error', message: '❌ Erreur de connexion au serveur' });
-      }
-    };
-
-    initializeApp();
+    if (demo) return;
+    const controller = new AbortController();
+    axios.get(`${apiUrl}/api/health`, { signal: controller.signal, timeout: 12000 })
+      .then(() => setAppState({ backendStatus: 'connected', message: 'Serveur disponible' }))
+      .catch(() => {
+        if (!controller.signal.aborted) setAppState({ backendStatus: 'error', message: 'Serveur indisponible' });
+      });
+    return () => controller.abort();
   }, []);
 
   const StatusIndicator = () => (
     <div className="status-indicator">
-      <div className={`status-dot ${appState.backendStatus}`} />
-      <span>{appState.message}</span>
+      <div className={`status-dot ${demo ? 'connected' : appState.backendStatus}`} />
+      <span role="status">{demo ? 'Démo locale · réponses prédéfinies' : appState.message}</span>
     </div>
   );
 
   const ServiceGrid = () => (
     <div className="services-grid">
-      {services.map((service, index) => (
-        <div key={service.title} className="service-card" tabIndex={0}>
+      {services.map((service) => (
+        <div key={service.title} className="service-card">
           <div className="service-icon" aria-hidden="true">
             {service.icon}
           </div>
@@ -57,48 +45,6 @@ const ConnectCareApp = () => {
           <p className="service-description">{service.description}</p>
         </div>
       ))}
-    </div>
-  );
-
-  const EmergencySection = () => (
-    <div className="emergency-banner" role="alert" aria-live="assertive">
-      <div className="emergency-pulse" aria-hidden="true" />
-      <h3 className="emergency-title">
-        <span className="emergency-alert" aria-label="Alerte urgence">🚨</span>
-        Urgences Médicales
-      </h3>
-      <p className="emergency-text">
-        En cas d'urgence vitale, contactez immédiatement les services d'urgence
-      </p>
-      <div className="emergency-numbers">
-        <div className="emergency-number" aria-label="Numéro d'urgence 190">
-          📞 190
-        </div>
-        <div className="emergency-number" aria-label="Numéro d'urgence 150">
-          🏥 150
-        </div>
-      </div>
-    </div>
-  );
-
-  const AIAssistantSection = () => (
-    <div className="ai-banner">
-      <h3 className="ai-title">
-        <span className="ai-robot" aria-label="Assistant IA">🤖</span>
-        Assistant Médical IA
-      </h3>
-      <p className="ai-description">
-        Notre assistant IA avancé vous offre des conseils médicaux instantanés, 
-        une analyse intelligente de symptômes et un support personnalisé 24h/24
-      </p>
-      <div className="features-grid">
-        {aiFeatures.map((feature, index) => (
-          <div key={feature.text} className="feature-card" tabIndex={0}>
-            <span className="feature-icon" aria-hidden="true">{feature.icon}</span>
-            <span className="feature-text">{feature.text}</span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 
@@ -112,26 +58,23 @@ const ConnectCareApp = () => {
         </div>
         <h1 className="hero-title">ConnectCare</h1>
         <p className="hero-subtitle">
-          Soins de santé nouvelle génération, intelligents et accessibles
+          Prototype de messagerie en santé · Aucun diagnostic ni avis médical
         </p>
         <StatusIndicator />
+        <p style={{ marginTop: 16 }}>
+          <a style={{ color: 'inherit' }} href={demo ? '?' : '?demo'}>
+            {demo ? 'Passer au serveur distant' : 'Essayer la démo locale sans serveur'}
+          </a>
+        </p>
       </header>
 
       <main className="main-content">
         <section className="services-section" aria-labelledby="services-title">
-          <h2 id="services-title" className="section-title">Nos Services Innovants</h2>
+          <h2 id="services-title" className="section-title">Essayer ConnectCare</h2>
           <ServiceGrid />
         </section>
 
-        <section className="emergency-section" aria-labelledby="emergency-title">
-          <h2 id="emergency-title" className="sr-only">Urgences Médicales</h2>
-          <EmergencySection />
-        </section>
-
-        <section className="ai-assistant-section" aria-labelledby="ai-assistant-title">
-          <h2 id="ai-assistant-title" className="sr-only">Assistant Médical IA</h2>
-          <AIAssistantSection />
-        </section>
+        <p style={{ textAlign: 'center' }}>En cas d’urgence, contactez immédiatement les services d’urgence locaux.</p>
       </main>
 
       <FloatingChatBubble />
