@@ -1,8 +1,14 @@
 # Biomedical engineering projects
 
-I explore how sensor signals become engineering decisions, from simulating a device to testing what happens when data quality or operating conditions change.
+Je m’intéresse au génie biomédical, en particulier aux capteurs portables, au traitement du signal et aux jumeaux numériques. Avec **SafeWatch**, j’explore comment présenter les mouvements mesurés par un capteur à un aidant. Avec **E-Nose**, j’étudie comment tester un système de mesure en simulation avant de passer au matériel.
 
 ## Selected work
+
+### [SafeWatch](https://github.com/Devil-506/safewatch) · Wearable motion sensing
+
+How can a caregiver review the movement recorded by a wearable device? SafeWatch connects a [mobile sensor interface](https://github.com/Devil-506/safewatch/blob/main/frontend/src/pages/MobileSensor.tsx) to an [Express API](https://github.com/Devil-506/safewatch/blob/main/backend/src/routes/sensor.js) and a [React dashboard](https://github.com/Devil-506/safewatch/blob/main/frontend/src/pages/Dashboard.tsx).
+
+One engineering challenge is keeping the sensor features in the order expected by the model. The prototype currently generates 47 of 48 expected features. A [separate test suite](https://github.com/Devil-506/safewatch/blob/fix/inference-contract/ml-service/test_contract.py) checks that the proposed safeguard blocks incompatible inputs. Predictions remain unverified. This project is for engineering demonstrations only.
 
 ### [E-Nose Digital Twin](https://github.com/Devil-506/Enose-Digital-Twin-Pro)
 
