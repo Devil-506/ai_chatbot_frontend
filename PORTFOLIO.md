@@ -2,6 +2,16 @@
 
 Je m’intéresse au génie biomédical, en particulier aux capteurs portables, au traitement du signal et aux jumeaux numériques. Avec **SafeWatch**, j’explore comment présenter les mouvements mesurés par un capteur à un aidant. Avec **E-Nose**, j’étudie comment tester un système de mesure en simulation avant de passer au matériel.
 
+## Expériences interactives
+
+Ces trois expériences fonctionnent dans le navigateur, sans compte ni installation.
+
+| Expérience | Manipulation | Données |
+| --- | --- | --- |
+| [Radiographie thoracique](https://ai-chatbot-frontend-bay.vercel.app/labs/seuil.html) | Changer le seuil et compter les faux positifs et les faux négatifs | 624 radiographies de test, résultats agrégés |
+| [SafeWatch](https://ai-chatbot-frontend-bay.vercel.app/labs/mouvement.html) | Simuler une coupure de transmission et mesurer la perte du pic | Accélération synthétique à 50 Hz |
+| [E-Nose](https://ai-chatbot-frontend-bay.vercel.app/labs/capteurs.html) | Examiner les confusions entre six classes | 48 essais simulés |
+
 ## Selected work
 
 ### [SafeWatch](https://github.com/Devil-506/safewatch) · Wearable motion sensing
@@ -11,6 +21,8 @@ How can a caregiver review the movement recorded by a wearable device? SafeWatch
 One engineering challenge is keeping the sensor features in the order expected by the model. The prototype currently generates 47 of 48 expected features. A [separate test suite](https://github.com/Devil-506/safewatch/blob/fix/inference-contract/ml-service/test_contract.py) checks that the proposed safeguard blocks incompatible inputs. Predictions remain unverified. This project is for engineering demonstrations only.
 
 ### [Traitement DICOM en Python](https://github.com/Devil-506/DICOM) · Imagerie médicale
+
+La [visionneuse locale](https://github.com/Devil-506/DICOM/blob/main/viewer.py) sépare le fenêtrage des coupes de scanner et l’étude de radiographies pédiatriques. Sur PneumoniaMNIST, le modèle classe correctement 380 des 390 images étiquetées « pneumonie », mais signale aussi 79 des 234 images normales. [Méthode et limites](https://github.com/Devil-506/DICOM/blob/main/research/README.md).
 
 Comment le fenêtrage modifie-t-il la perception du contraste ? La [comparaison de trois fenêtres](https://github.com/Devil-506/DICOM/blob/main/fenetrage.png) illustre ce choix sur une même coupe synthétique. Les scripts conservent les valeurs en unités Hounsfield pour mesurer les régions d’intérêt.
 

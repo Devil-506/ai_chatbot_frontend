@@ -2,6 +2,8 @@
 
 [SafeWatch](https://github.com/Devil-506/safewatch) · [E-Nose Digital Twin](https://github.com/Devil-506/Enose-Digital-Twin-Pro) · [CardioSignal AI](https://github.com/Devil-506/CardioSignal-AI)
 
+[Explorer les erreurs du modèle de radiographie](https://ai-chatbot-frontend-bay.vercel.app/labs/seuil.html) · [Simuler une perte de signal](https://ai-chatbot-frontend-bay.vercel.app/labs/mouvement.html) · [Comparer les capteurs](https://ai-chatbot-frontend-bay.vercel.app/labs/capteurs.html)
+
 # ConnectCare
 
 A French-language React chat interface for exploring health communication with fictional examples. Try the local demo without an account, a backend or an API key.

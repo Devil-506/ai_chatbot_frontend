@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le coût d’une erreur · Laboratoire biomédical</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#102f37;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:0 4% 44px}
+nav,header,.line{display:flex;align-items:center;flex-wrap:wrap;gap:18px;justify-content:space-between}
+nav{padding:18px 0;border-bottom:1px solid #c7d4d2;font-size:14px}nav b,.eyebrow{font:700 12px/1.6 monospace;letter-spacing:1.6px;text-transform:uppercase}nav a{margin-right:16px}a{color:#00685f;text-underline-offset:4px}a[aria-current]{color:#132f36;text-decoration-thickness:3px}
+header{padding:36px 0 20px}h1{font-size:clamp(29px,5vw,48px);line-height:1.12;letter-spacing:-.04em;margin:9px 0 0}p{max-width:76ch;margin:10px 0;color:#435e61}
+.panel{background:white;border:1px solid #d3dfdd;border-radius:14px;padding:clamp(14px,3vw,30px);margin:16px 0}
+h2{font-size:19px;line-height:1.3;margin:0 0 10px}label{font-weight:600}input{accent-color:#08796c;cursor:pointer;width:100%;height:26px;margin:10px 0}output{font-weight:700;font-size:20px;color:#00695d}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#10343b;border-radius:14px;color:white;padding:12px}
+.metrics div{padding:12px 14px}.metrics span{display:block;color:#c8e5e0;font-size:14px}.metrics strong{font-size:clamp(22px,3vw,32px);font-weight:600;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:12px;border-bottom:1px solid #dbe6e4}th:first-child{text-align:left}td{font-variant-numeric:tabular-nums}td.good{background:#dff5ed;color:#07574e}td.bad{background:#fff0db;color:#90390a}
+small,footer{color:#466264;font-size:14px}button,select{font:inherit;color:#095b55;border:1px solid #a2bcb9;background:white;border-radius:7px;padding:7px 13px;cursor:pointer}button:hover{background:#eaf6f4}
+figure{margin:0;background:#f4f8f7;border-radius:10px;padding:10px}svg{width:100%;display:block}figcaption{font-size:14px;color:#395756}.tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 24px}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}th,td{font-size:13px;padding:9px 4px}header{padding:22px 0 12px}nav a{margin-right:9px}nav{gap:8px}.metrics div{padding:6px}.metrics span{font-size:13px}.line{gap:6px}p{font-size:15px}}</style>
+<main><nav><b>Génie biomédical / Travaux pratiques</b><div><a href="seuil.html" aria-current="page">Radiographie</a><a href="mouvement.html">SafeWatch</a><a href="capteurs.html">E-Nose</a></div></nav>
+<header><div><div class="eyebrow">01 / Radiographie thoracique</div><h1>Le coût d’une erreur</h1></div></header><p>Le modèle attribue un score à chaque radiographie. À partir de quel seuil classe-t-il l’image dans la catégorie « pneumonie » ? Explorez les erreurs sur 624 images de test, sans charger de données personnelles.</p>
+<section class="panel"><div class="line"><label for="setting">Seuil de décision</label><output id="value" for="setting"></output></div>
+<input type="range" id="setting" min="1" max="99" value="43"><small>Le seuil de 0,43 a été choisi sur la validation. Le modifier ici explore le jeu de test sans réentraîner le modèle.</small></section>
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<section class="panel"><h2>Classe de référence et prédiction</h2><div id="chart"></div><p id="explanation"></p></section>
+<div class="tools"><button id="reset">Réinitialiser</button><button id="export">Exporter en CSV</button></div>
+<footer>PneumoniaMNIST, Yang et al. (2023), données de Kermany et al. (2018), CC BY 4.0. Résultats agrégés sur 621 images distinctes. AUC ROC 0,920. <a href="https://medmnist.com/">Source</a><br>Prototype pédagogique. Aucun usage clinique. <a href="https://github.com/Devil-506/DICOM">Code et méthode</a></footer>
+</main><script>
+const $=id=>document.getElementById(id), control=$('setting'), initial=control.value
+const pct=x=>(100*x).toFixed(1).replace('.',',')+' %'
+function metrics(items){$('metrics').innerHTML=items.map(([key,value])=>'<div><span>'+key+'</span><strong>'+value+'</strong></div>').join('')}
+let csv=[]
+function render(){
+const rows=[[25, 209, 0, 390], [44, 190, 0, 390], [52, 182, 0, 390], [59, 175, 0, 390], [63, 171, 0, 390], [74, 160, 0, 390], [83, 151, 0, 390], [85, 149, 0, 390], [92, 142, 0, 390], [95, 139, 0, 390], [97, 137, 0, 390], [101, 133, 2, 388], [102, 132, 2, 388], [105, 129, 2, 388], [110, 124, 3, 387], [115, 119, 3, 387], [116, 118, 3, 387], [116, 118, 3, 387], [118, 116, 3, 387], [120, 114, 3, 387], [122, 112, 3, 387], [125, 109, 4, 386], [127, 107, 5, 385], [128, 106, 5, 385], [130, 104, 5, 385], [130, 104, 6, 384], [131, 103, 6, 384], [134, 100, 6, 384], [136, 98, 6, 384], [137, 97, 6, 384], [138, 96, 6, 384], [141, 93, 6, 384], [145, 89, 6, 384], [145, 89, 6, 384], [145, 89, 6, 384], [147, 87, 6, 384], [151, 83, 7, 383], [152, 82, 8, 382], [153, 81, 8, 382], [155, 79, 8, 382], [155, 79, 8, 382], [155, 79, 9, 381], [155, 79, 10, 380], [156, 78, 10, 380], [157, 77, 10, 380], [158, 76, 10, 380], [158, 76, 10, 380], [158, 76, 11, 379], [159, 75, 13, 377], [159, 75, 14, 376], [160, 74, 16, 374], [164, 70, 16, 374], [165, 69, 17, 373], [167, 67, 18, 372], [168, 66, 19, 371], [168, 66, 22, 368], [169, 65, 24, 366], [170, 64, 26, 364], [171, 63, 28, 362], [172, 62, 29, 361], [174, 60, 29, 361], [176, 58, 29, 361], [176, 58, 30, 360], [178, 56, 30, 360], [179, 55, 31, 359], [179, 55, 32, 358], [181, 53, 33, 357], [182, 52, 34, 356], [182, 52, 36, 354], [182, 52, 36, 354], [182, 52, 36, 354], [182, 52, 37, 353], [184, 50, 37, 353], [185, 49, 39, 351], [187, 47, 41, 349], [187, 47, 43, 347], [190, 44, 43, 347], [190, 44, 45, 345], [190, 44, 46, 344], [190, 44, 47, 343], [191, 43, 49, 341], [194, 40, 51, 339], [196, 38, 51, 339], [198, 36, 52, 338], [202, 32, 57, 333], [204, 30, 58, 332], [205, 29, 63, 327], [206, 28, 68, 322], [208, 26, 76, 314], [209, 25, 81, 309], [210, 24, 85, 305], [214, 20, 90, 300], [215, 19, 97, 293], [216, 18, 104, 286], [218, 16, 123, 267], [219, 15, 138, 252], [219, 15, 153, 237], [221, 13, 179, 211], [224, 10, 219, 171]]
+const t=+control.value, [tn,fp,fn,tp]=rows[t-1]
+$('value').textContent=(t/100).toFixed(2).replace('.',',')
+metrics([['Sensibilité',pct(tp/390)],['Spécificité',pct(tn/234)],['Faux négatifs',fn],['Faux positifs',fp]])
+$('chart').innerHTML=`<table><thead><tr><th>Référence</th><th>Prédit normal</th><th>Prédit pneumonie</th></tr></thead>
+<tbody><tr><th>Normal</th><td class="good">${tn}</td><td class="bad">${fp}</td></tr>
+<tr><th>Pneumonie</th><td class="bad">${fn}</td><td class="good">${tp}</td></tr></tbody></table>`
+$('explanation').textContent=`Le modèle manque ${fn} des 390 images étiquetées « pneumonie ». Il signale à tort ${fp} des 234 images normales. Le score ne représente pas une probabilité clinique.`
+csv=[['threshold','tn','fp','fn','tp'],[t/100,tn,fp,fn,tp]]
+}
+control.oninput=render
+$('reset').onclick=()=>{control.value=initial;render()}
+$('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv.map(row=>row.join(',')).join('\n')],{type:'text/csv'}))
+ a.download='seuil.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script></html>

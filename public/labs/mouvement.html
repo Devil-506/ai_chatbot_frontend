@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quand le signal disparaît · Laboratoire biomédical</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#102f37;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:0 4% 44px}
+nav,header,.line{display:flex;align-items:center;flex-wrap:wrap;gap:18px;justify-content:space-between}
+nav{padding:18px 0;border-bottom:1px solid #c7d4d2;font-size:14px}nav b,.eyebrow{font:700 12px/1.6 monospace;letter-spacing:1.6px;text-transform:uppercase}nav a{margin-right:16px}a{color:#00685f;text-underline-offset:4px}a[aria-current]{color:#132f36;text-decoration-thickness:3px}
+header{padding:36px 0 20px}h1{font-size:clamp(29px,5vw,48px);line-height:1.12;letter-spacing:-.04em;margin:9px 0 0}p{max-width:76ch;margin:10px 0;color:#435e61}
+.panel{background:white;border:1px solid #d3dfdd;border-radius:14px;padding:clamp(14px,3vw,30px);margin:16px 0}
+h2{font-size:19px;line-height:1.3;margin:0 0 10px}label{font-weight:600}input{accent-color:#08796c;cursor:pointer;width:100%;height:26px;margin:10px 0}output{font-weight:700;font-size:20px;color:#00695d}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#10343b;border-radius:14px;color:white;padding:12px}
+.metrics div{padding:12px 14px}.metrics span{display:block;color:#c8e5e0;font-size:14px}.metrics strong{font-size:clamp(22px,3vw,32px);font-weight:600;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:12px;border-bottom:1px solid #dbe6e4}th:first-child{text-align:left}td{font-variant-numeric:tabular-nums}td.good{background:#dff5ed;color:#07574e}td.bad{background:#fff0db;color:#90390a}
+small,footer{color:#466264;font-size:14px}button,select{font:inherit;color:#095b55;border:1px solid #a2bcb9;background:white;border-radius:7px;padding:7px 13px;cursor:pointer}button:hover{background:#eaf6f4}
+figure{margin:0;background:#f4f8f7;border-radius:10px;padding:10px}svg{width:100%;display:block}figcaption{font-size:14px;color:#395756}.tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 24px}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}th,td{font-size:13px;padding:9px 4px}header{padding:22px 0 12px}nav a{margin-right:9px}nav{gap:8px}.metrics div{padding:6px}.metrics span{font-size:13px}.line{gap:6px}p{font-size:15px}}</style>
+<main><nav><b>Génie biomédical / Travaux pratiques</b><div><a href="seuil.html">Radiographie</a><a href="mouvement.html" aria-current="page">SafeWatch</a><a href="capteurs.html">E-Nose</a></div></nav>
+<header><div><div class="eyebrow">02 / SafeWatch · Banc de simulation</div><h1>Quand le signal disparaît</h1></div></header><p>Une perte de transmission peut masquer un mouvement bref. Faites varier la durée d’une coupure centrée sur une impulsion simulée et comparez le signal reçu au signal complet.</p>
+<section class="panel"><div class="line"><label for="setting">Durée de la coupure</label><output id="value" for="setting"></output></div>
+<input type="range" id="setting" min="0" max="2000" step="20" value="300"><small>Simulation déterministe de 10 secondes à 50 Hz. Les points manquants ne sont ni remplacés par zéro ni interpolés.</small></section>
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<section class="panel"><h2>Accélération sur un axe · m/s²</h2><div id="chart"></div><p id="explanation"></p></section>
+<div class="tools"><button id="reset">Réinitialiser</button><button id="export">Exporter en CSV</button></div>
+<footer>Signal synthétique composé de deux oscillations et d’une impulsion gaussienne. La simulation mesure la perte d’information et ne détecte aucune chute.<br>Prototype pédagogique. Aucun usage clinique. <a href="https://github.com/Devil-506/safewatch">Code et méthode</a></footer>
+</main><script>
+const $=id=>document.getElementById(id), control=$('setting'), initial=control.value
+const pct=x=>(100*x).toFixed(1).replace('.',',')+' %'
+function metrics(items){$('metrics').innerHTML=items.map(([key,value])=>'<div><span>'+key+'</span><strong>'+value+'</strong></div>').join('')}
+let csv=[]
+function render(){
+const gap=+control.value/20, start=250-Math.floor(gap/2)
+$('value').textContent=control.value+' ms'
+const data=Array.from({length:500},(_,i)=>{
+ const t=i/50, signal=1.2*Math.sin(2*Math.PI*1.6*t)+.3*Math.cos(2*Math.PI*4*t)+7*Math.exp(-(((t-5)/.09)**2))
+ return [t,signal,(i>=start && i<start+gap)?null:signal]
+})
+const max=k=>Math.max(...data.filter(r=>r[k]!==null).map(r=>Math.abs(r[k])))
+metrics([['Échantillons reçus',500-gap],['Couverture',pct(1-gap/500)],['Pic complet',max(1).toFixed(2)],['Pic reçu',max(2).toFixed(2)]])
+function path(k){
+ return data.map((r,i)=>r[k]===null?'':(i===0||data[i-1][k]===null?'M':'L')+(22+i*1.5)+','+(194-r[k]*22)).join(' ')
+}
+$('chart').innerHTML=`<figure><svg viewBox="0 0 800 260" role="img" aria-label="Courbes superposées du signal initial et des mesures reçues">
+<rect x="${22+start*1.5}" width="${gap*1.5}" y="12" height="220" fill="#ffe9cd"/>
+<path d="M22 194H772 M22 84H772" stroke="#b6ceca" stroke-dasharray="4 4"/>
+<path d="${path(1)}" stroke="#b34b11" fill="none" stroke-width="3"/>
+<path d="${path(2)}" stroke="#036f66" fill="none" stroke-width="3"/>
+<g font-size="18" fill="#445956"><text x="22" y="253">0 s</text><text x="380" y="253">5 s</text><text x="731" y="253">10 s</text></g></svg>
+<figcaption>Vert · signal reçu &nbsp; / &nbsp; Orange · portion perdue</figcaption></figure>`
+$('explanation').textContent='La perte de '+gap+' échantillons réduit le pic mesuré de '+pct(1-max(2)/max(1))+'. Même une couverture élevée peut masquer le maximum.'
+csv=[['time_s','reference_m_s2','received_m_s2'],...data]
+}
+control.oninput=render
+$('reset').onclick=()=>{control.value=initial;render()}
+$('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv.map(row=>row.join(',')).join('\n')],{type:'text/csv'}))
+ a.download='mouvement.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script></html>
