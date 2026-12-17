@@ -1,4 +1,22 @@
-# Biomedical engineering projects
+# Habib Lahmar — Portfolio de génie biomédical
+
+**Élève ingénieur en dernière année · Technologies Innovantes en Santé · ISTMT, Tunis**  
+Instrumentation biomédicale · Traitement du signal et de l'image · Intelligence artificielle · IoT et systèmes embarqués
+
+[GitHub](https://github.com/Devil-506) · [Interactive demonstrations](#expériences-interactives)
+
+Ce portfolio accompagne mes candidatures en Master. Il distingue les projets académiques, les expériences numériques reproductibles et les pistes de recherche. Les prototypes médicaux ne constituent pas des dispositifs cliniquement validés.
+
+## Parcours conseillé pour un jury
+
+| Projet | Compétence principale | État et accès |
+| --- | --- | --- |
+| [SafeWatch](https://github.com/Devil-506/safewatch) | Acquisition IMU, architecture IoT et traitement temporel | Code public ; expérience de qualité du signal ; inférence non validée |
+| [DICOM](https://github.com/Devil-506/DICOM) | Imagerie, unités Hounsfield, ROI et classification | Code public ; visionneuse locale et expériences documentées |
+| [E-Nose Digital Twin](https://github.com/Devil-506/Enose-Digital-Twin-Pro) | Capteurs, simulation et apprentissage supervisé | Code public ; modèle évalué sur données simulées |
+| [CardioSignal AI](https://github.com/Devil-506/CardioSignal-AI) | ECG, filtrage, QRS et HRV | Code public ; validation synthétique et benchmark exploratoire distinct |
+| [UniFix — étude de cas](#unifix--gestion-de-la-maintenance) | API REST, PostgreSQL, gestion par rôle | Projet collectif ; sources privées |
+| [NeuroGuard — proposition de PFE](#neuroguard--proposition-de-pfe) | Signaux peropératoires, IA embarquée | Projet envisagé ; validation à réaliser |
 
 Je m’intéresse au génie biomédical, en particulier aux capteurs portables, au traitement du signal et aux jumeaux numériques. Avec **SafeWatch**, j’explore comment présenter les mouvements mesurés par un capteur à un aidant. Avec **E-Nose**, j’étudie comment tester un système de mesure en simulation avant de passer au matériel.
 
@@ -42,6 +60,23 @@ A smaller model can run more slowly. The [CPU measurements](https://github.com/D
 ## Interactive demo
 
 [Open ConnectCare](https://ai-chatbot-frontend-bay.vercel.app/?demo) to try a French-language chat interface. Select the robot in the upper-right corner, then **Vocabulaire** for a scripted ECG example. Messages in demo mode stay in the browser. Use fictional examples only.
+
+## UniFix — gestion de la maintenance
+
+Projet collectif réalisé à l'ISTMT : Sarra Bellakhal, Olfa Boutiti et Habib Lahmar. L'objectif est de centraliser le signalement, l'affectation et le suivi des interventions de maintenance universitaire.
+
+- Architecture : client web, API REST Node.js, PostgreSQL et gestion des accès selon le rôle.
+- Flux : signalement par étudiant ou enseignant → affectation administrative → intervention du technicien → suivi et historique.
+- Sécurité : sessions serveur, mots de passe hachés, invitations temporaires et contrôles d'accès côté API.
+- Vérification : le dépôt API contient une suite de tests HTTP nécessitant une base de test isolée. Aucun résultat de test nouveau n'est revendiqué ici.
+
+Les dépôts applicatifs restent privés afin de protéger le travail collectif et les paramètres d'exploitation. Aucun compte réel, identifiant ni donnée institutionnelle n'est publié.
+
+## NeuroGuard — proposition de PFE
+
+Sujet envisagé : explorer la faisabilité d'une aide peropératoire au suivi de facteurs associés au risque de troubles cognitifs postopératoires, à partir de signaux physiologiques (EEG, ECG, SpO₂ et paramètres hémodynamiques).
+
+Le plan de recherche prévoit une comparaison avec des modèles de référence, une séparation des données par patient, des mesures de latence sur matériel embarqué et une validation avec un spécialiste. Il ne s'agit pas d'un produit achevé ni d'une prédiction cliniquement validée. Les résultats, la disponibilité des données et la faisabilité restent à établir.
 
 ## Applications et outils
 
