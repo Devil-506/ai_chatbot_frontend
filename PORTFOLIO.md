@@ -16,6 +16,10 @@ How much does a shorter recording change rhythm classification? The [paired expe
 
 A smaller model can run more slowly. The [CPU measurements](https://github.com/Devil-506/EdgeAI-Benchmark-Lab/blob/main/docs/validation.json) compare FP32 and INT8 inference across three batch sizes, including latency, storage and numerical differences.
 
+## Interactive demo
+
+[Open ConnectCare](https://ai-chatbot-frontend-bay.vercel.app/?demo) to try a French-language chat interface. Select the robot in the upper-right corner, then **Vocabulaire** for a scripted ECG example. Messages in demo mode stay in the browser. Use fictional examples only.
+
 ## More experiments
 
 | Area | Project | Question |

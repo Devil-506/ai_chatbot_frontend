@@ -2,7 +2,7 @@
 
 A French-language React chat interface for exploring health communication with fictional examples. Try the local demo without an account, a backend or an API key.
 
-**[Explore the biomedical engineering portfolio →](PORTFOLIO.md)**
+**[Explore the biomedical engineering portfolio →](PORTFOLIO.md)** · [Try ConnectCare in your browser](https://ai-chatbot-frontend-bay.vercel.app/?demo)
 
 <img align="right" width="235" src="docs/chat.png" alt="ConnectCare on mobile with two preset questions and a message field">
 
