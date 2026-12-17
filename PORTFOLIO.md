@@ -42,6 +42,12 @@ A smaller model can run more slowly. The [CPU measurements](https://github.com/D
 
 [Open ConnectCare](https://ai-chatbot-frontend-bay.vercel.app/?demo) to try a French-language chat interface. Select the robot in the upper-right corner, then **Vocabulaire** for a scripted ECG example. Messages in demo mode stay in the browser. Use fictional examples only.
 
+## Applications et outils
+
+- [Contrôle qualité en radiologie](https://github.com/Devil-506/tp-imagerie) · Simuler un contrôle périodique, examiner les résultats et imprimer un rapport. Le [client de mesure](https://github.com/Devil-506/tp-frontend) et son [API locale](https://github.com/Devil-506/tp-backend) illustrent l’enregistrement concurrent de relevés fictifs.
+- [Recherche documentaire](https://github.com/Devil-506/medical-ai-assistant) · Comparer deux méthodes de recherche sur des procédures de maintenance fictives en français, y compris des requêtes avec fautes de frappe.
+- [Serveur ConnectCare](https://github.com/Devil-506/connect_care_bot) · Tester un dialogue Socket.IO en local avec des réponses prédéfinies.
+
 ## More experiments
 
 | Area | Project | Question |
