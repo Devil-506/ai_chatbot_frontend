@@ -10,6 +10,10 @@ How can a caregiver review the movement recorded by a wearable device? SafeWatch
 
 One engineering challenge is keeping the sensor features in the order expected by the model. The prototype currently generates 47 of 48 expected features. A [separate test suite](https://github.com/Devil-506/safewatch/blob/fix/inference-contract/ml-service/test_contract.py) checks that the proposed safeguard blocks incompatible inputs. Predictions remain unverified. This project is for engineering demonstrations only.
 
+### [Traitement DICOM en Python](https://github.com/Devil-506/DICOM) · Imagerie médicale
+
+Comment le fenêtrage modifie-t-il la perception du contraste ? La [comparaison de trois fenêtres](https://github.com/Devil-506/DICOM/blob/main/fenetrage.png) illustre ce choix sur une même coupe synthétique. Les scripts conservent les valeurs en unités Hounsfield pour mesurer les régions d’intérêt.
+
 ### [E-Nose Digital Twin](https://github.com/Devil-506/Enose-Digital-Twin-Pro)
 
 A virtual electronic nose links a sensor chamber, ESP32 firmware, a browser console and a classification service. The [simulation benchmark](https://github.com/Devil-506/Enose-Digital-Twin-Pro/blob/main/docs/simulation-benchmark.json) separates subjects used for training from those used for evaluation. The classifier only accepts simulated runs.
