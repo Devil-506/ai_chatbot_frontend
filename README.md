@@ -1,8 +1,8 @@
-**[Portfolio de génie biomédical · Biomedical engineering projects](PORTFOLIO.md)**
+**[Profil GitHub · Biomedical engineering portfolio](https://github.com/Devil-506)**
 
 [SafeWatch](https://github.com/Devil-506/safewatch) · [E-Nose Digital Twin](https://github.com/Devil-506/Enose-Digital-Twin-Pro) · [CardioSignal AI](https://github.com/Devil-506/CardioSignal-AI)
 
-[Explorer les erreurs du modèle de radiographie](https://ai-chatbot-frontend-bay.vercel.app/labs/seuil.html) · [Simuler une perte de signal](https://ai-chatbot-frontend-bay.vercel.app/labs/mouvement.html) · [Comparer les capteurs](https://ai-chatbot-frontend-bay.vercel.app/labs/capteurs.html)
+[Explorer les erreurs du modèle de radiographie](https://dicom-ten.vercel.app/seuil.html) · [Simuler une perte de signal](https://habib-projects-portfolio.vercel.app/labs/mouvement.html) · [Comparer les capteurs](https://habib-projects-portfolio.vercel.app/labs/capteurs.html)
 
 # ConnectCare
 
