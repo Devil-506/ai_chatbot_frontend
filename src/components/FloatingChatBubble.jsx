@@ -24,6 +24,13 @@ const FloatingChatBubble = () => {
   const messagesEndRef = useRef(null);
   const widgetRef = useRef(null);
   const inputRef = useRef(null);
+  const pendingRef = useRef(false);
+  const timeoutRef = useRef(null);
+  const clearPending = () => {
+    pendingRef.current = false;
+    clearTimeout(timeoutRef.current);
+    setIsLoading(false);
+  };
 
   // Modern color scheme
   const colors = {
@@ -54,9 +61,14 @@ const FloatingChatBubble = () => {
     newSocket.on('connect', () => setIsConnected(true));
     newSocket.on('disconnect', () => {
       setIsConnected(false);
-      setIsLoading(false);
+      if (pendingRef.current) {
+        setMessages(previous => [...previous.map(m => ({...m,isStreaming:false})), {id:Date.now(),type:'ai',text:'Connexion interrompue. Réessayez après la reconnexion.',timestamp:new Date()}]);
+      }
+      clearPending();
     });
-    newSocket.on('streaming_response', ({ text, partial }) => {
+    newSocket.on('streaming_response', payload => {
+      if (!pendingRef.current || typeof payload?.text !== 'string') return;
+      const {text, partial} = payload;
       setMessages(previous => {
         const last = previous.at(-1);
         if (!last || (last.type !== 'user' && !last.isStreaming)) return previous;
@@ -64,9 +76,9 @@ const FloatingChatBubble = () => {
           text, isStreaming: Boolean(partial), timestamp: new Date() };
         return [...(last.isStreaming ? previous.slice(0, -1) : previous), response];
       });
-      setIsLoading(Boolean(partial));
+      if (!partial) clearPending();
     });
-    return () => newSocket.close();
+    return () => { pendingRef.current = false; clearTimeout(timeoutRef.current); newSocket.removeAllListeners(); newSocket.close(); };
   }, []);
 
   // Perfect auto-scroll
@@ -136,7 +148,7 @@ const FloatingChatBubble = () => {
   }, [isDragging]);
 
   const sendMessage = (text = inputMessage) => {
-    if (!text.trim() || isLoading || !isConnected) return;
+    if (!text.trim() || text.length > 500 || isLoading || pendingRef.current || !isConnected || (!demo && !socket?.connected)) return;
 
     const userMessage = {
       id: Date.now(),
@@ -152,14 +164,21 @@ const FloatingChatBubble = () => {
         ?? 'Démo locale · Message reçu. Seules les questions proposées ont une réponse prédéfinie. Ouvrez le menu pour démarrer une nouvelle conversation.';
       setMessages(previous => [...previous, { id: userMessage.id + 1, type: 'ai', text: reply, timestamp: new Date() }]);
     } else {
+      pendingRef.current = true;
       setIsLoading(true);
+      timeoutRef.current = setTimeout(() => {
+        clearPending();
+        setMessages(previous => [...previous.map(m => ({...m,isStreaming:false})), {id:Date.now(),type:'ai',text:'Délai de réponse dépassé. Réessayez ou utilisez le mode démo.',timestamp:new Date()}]);
+        // Reset the connection so late responses cannot be assigned to a new question.
+        socket.disconnect(); socket.connect();
+      }, 30000);
       socket.emit('send_message', { message: text });
     }
     inputRef.current?.focus();
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       sendMessage();
     }
@@ -193,6 +212,9 @@ const FloatingChatBubble = () => {
   };
 
   const startNewChat = () => {
+    if (pendingRef.current && socket) {
+      clearPending(); socket.disconnect(); socket.connect();
+    }
     setMessages([]);
     setInputMessage('');
     setIsLoading(false);
@@ -758,6 +780,7 @@ const FloatingChatBubble = () => {
                   <input
                     ref={inputRef}
                     type="text"
+                    maxLength={500}
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyDown={handleKeyPress}
